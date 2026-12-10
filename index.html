@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#07111f" />
+    <meta name="description" content="Rescue Chopper - an original-code side-view helicopter rescue arcade homage." />
+    <title>Rescue Chopper — Original Arcade Rescue Flight</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307111f'/%3E%3Cpath fill='%23ffcf63' d='M4 14h17l4-4h3v5h2v3h-6l-4 4H9l-5-3z'/%3E%3Cpath stroke='%2379f4c6' stroke-width='2' d='M2 8h28M10 14v10M23 15v8'/%3E%3C/svg%3E" />
+    <style>
+      :root {
+        --ink: #eaf5ff;
+        --mint: #79f4c6;
+        --amber: #ffcf63;
+        --rose: #ff6b86;
+        --panel: rgba(6, 14, 30, .93);
+      }
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; background: #03060d; color: var(--ink); overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      body { display: grid; place-items: center; overscroll-behavior: none; touch-action: none; }
+      #app { position: relative; width: min(100vw, 177.778vh); height: min(100vh, 56.25vw); overflow: hidden; background: #07111f; box-shadow: 0 0 100px #000 inset; }
+      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      #ui { position: absolute; inset: 0; pointer-events: none; }
+      .hidden { display: none !important; }
+      .screen { position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(12px, 3vh, 30px); pointer-events: auto; background: radial-gradient(ellipse at 50% 34%, rgba(7, 20, 41, .7), rgba(2, 5, 13, .95)); }
+      .card { width: min(780px, 94%); text-align: center; background: rgba(5, 12, 27, .82); border: 1px solid #2a4764; border-radius: 10px; padding: clamp(14px, 2.6vh, 28px); box-shadow: 0 24px 90px rgba(0,0,0,.65); }
+      .kicker { margin: 0 0 5px; font-size: clamp(9px, 1.5vh, 13px); letter-spacing: .38em; color: var(--mint); font-weight: 800; }
+      h1 { margin: 0; font-size: clamp(34px, 8vh, 78px); line-height: .95; letter-spacing: .035em; font-weight: 900; text-shadow: 0 0 26px rgba(121,244,198,.24); }
+      h1 .a { color: var(--mint); }
+      h1 .b { color: var(--amber); }
+      .rule { height: 2px; width: min(560px, 92%); margin: clamp(10px, 2vh, 20px) auto; background: linear-gradient(90deg, transparent, var(--mint), var(--amber), transparent); }
+      .lede { margin: 0 0 10px; font-size: clamp(12px, 1.9vh, 17px); line-height: 1.45; color: #bfd2e8; }
+      .controls { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px 16px; width: min(660px, 96%); margin: 12px auto 0; font-size: clamp(10px, 1.55vh, 14px); color: #a8bed7; text-align: left; }
+      .controls b { color: var(--amber); }
+      kbd { font-family: ui-monospace, monospace; background: #14243e; border: 1px solid #3a587a; border-bottom-width: 3px; border-radius: 4px; padding: 1px 6px; color: #e2efff; font-size: .9em; }
+      .btn { pointer-events: auto; cursor: pointer; font: 800 clamp(12px, 1.9vh, 17px)/1 ui-monospace, monospace; letter-spacing: .14em; border: 2px solid var(--mint); color: #04140f; background: var(--mint); border-radius: 5px; padding: clamp(9px, 1.5vh, 14px) clamp(18px, 3vw, 32px); margin-top: clamp(12px, 2vh, 20px); box-shadow: 0 0 24px rgba(121,244,198,.22); }
+      .btn:hover, .btn:focus-visible { filter: brightness(1.14); transform: translateY(-1px); }
+      .hint { margin: 10px 0 0; font-size: clamp(9px, 1.4vh, 12px); color: #7892b0; }
+      #hud { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: clamp(7px, 1.5vh, 15px) clamp(9px, 2vw, 24px); font-family: ui-monospace, monospace; }
+      .stats { display: flex; gap: clamp(10px, 2.4vw, 30px); flex-wrap: wrap; }
+      .stat span { display: block; font-size: clamp(7px, 1.15vh, 10px); letter-spacing: .2em; color: #8ba5c2; }
+      .stat b { display: block; font-size: clamp(14px, 2.6vh, 25px); color: var(--ink); text-shadow: 0 0 12px rgba(121,244,198,.3); }
+      .stat b.amber { color: var(--amber); }
+      .stat b.rose { color: var(--rose); }
+      .hud-actions { display: flex; gap: 7px; pointer-events: auto; }
+      .icon { width: clamp(28px, 4.3vh, 40px); height: clamp(28px, 4.3vh, 40px); border: 1px solid #3a587a; border-radius: 4px; background: rgba(6,15,31,.82); color: #dcecff; cursor: pointer; font: 700 clamp(11px, 1.7vh, 15px)/1 ui-monospace, monospace; }
+      .fuel { position: absolute; left: clamp(9px, 2vw, 24px); bottom: clamp(8px, 1.7vh, 18px); width: clamp(120px, 19vw, 230px); font: 700 clamp(9px, 1.4vh, 12px)/1.4 ui-monospace, monospace; color: #b7cce2; }
+      .fuel-track { height: 9px; margin-top: 3px; border: 1px solid #3a587a; background: rgba(2,7,16,.75); }
+      #fuelFill { height: 100%; width: 100%; background: var(--mint); transition: width .12s linear; }
+      .banner { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; background: rgba(2,6,15,.55); }
+      .banner h2 { margin: 0; font: 900 clamp(28px, 6.5vh, 62px)/1 ui-monospace, monospace; color: var(--mint); text-shadow: 0 0 30px rgba(121,244,198,.35); }
+      .banner p { margin: 12px 0 0; font-size: clamp(12px, 2vh, 18px); color: #c6d9ef; }
+      .touch { display: none; }
+      @media (pointer: coarse) {
+        .touch { display: flex; position: absolute; left: 0; right: 0; bottom: 0; justify-content: space-between; align-items: flex-end; padding: 10px; pointer-events: none; }
+        .pad { display: grid; grid-template-columns: repeat(3, clamp(40px, 10vw, 64px)); gap: 6px; pointer-events: auto; }
+        .touch button { width: clamp(40px, 10vw, 64px); height: clamp(40px, 10vw, 64px); border-radius: 8px; border: 1px solid #63809f; background: rgba(8,20,40,.72); color: #e8f3ff; font: 800 clamp(16px, 3vh, 24px)/1 ui-monospace, monospace; touch-action: none; }
+        .touch button.fire { border-color: var(--rose); color: #ffd8df; }
+        .touch button.held { background: rgba(121,244,198,.35); }
+        .fuel { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" width="1280" height="720" aria-label="Rescue Chopper game field"></canvas>
+      <div id="ui"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
